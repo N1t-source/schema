@@ -1,7 +1,23 @@
 import type { Metadata } from "next";
+import { Fira_Code, Fira_Sans } from "next/font/google";
 import "./globals.css";
 
+const firaCode = Fira_Code({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-heading",
+  display: "swap",
+});
+
+const firaSans = Fira_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://n1t-source.github.io/schema/"),
   title: {
     default: "VOYAGE Founder Atlas",
     template: "%s · VOYAGE Founder Atlas",
@@ -25,7 +41,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${firaCode.variable} ${firaSans.variable}`}>
       <body>{children}</body>
     </html>
   );
