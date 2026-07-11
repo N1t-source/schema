@@ -1,8 +1,10 @@
 # VOYAGE Founder Atlas UI Registry
 
-Baseline captured after the UI/UX Pro Max refresh on July 11, 2026. New components should use the semantic tokens in `app/globals.css` and the shadcn-style primitives in `components/ui`.
+**2026-07-11 light reskin:** replaced the dark/OLED theme with a flat, light "data dashboard" design system matching a reference site's tokens (navy/blue/amber on white). Fira Code (headings/eyebrows, via `next/font/google`, class `.font-display`) + Fira Sans (body, default) replaced the system-sans stack. All 11 page sections were split out of the former single `app/AtlasApp.tsx` into standalone components under `components/sections/*.tsx`, each composing the primitives below with Tailwind utility classes — no more bespoke per-section CSS in `app/globals.css`, which now only holds tokens, the shell (sidebar/mobile header), and a couple of shared helper classes (`.section-pad`, `.panel-section`, `.font-display`, `.skip-link`). No new runtime dependencies were added (no Radix) to keep the project lightweight.
 
-**2026-07-11 lightweight-migration pass:** ran a `ui-ux-pro-max` audit against the existing dark/OLED design system (it already matches the recommended pattern closely: near-identical primary green, dark navy background, Inter/system sans body). Applied targeted, dependency-free fixes rather than a rewrite: bumped all sub-10px micro-label font sizes (7–9px → 10–11px) for legibility, added a 44px min-height touch target to the sidebar nav links, and added a keyboard-focusable skip-to-content link. The rich interactive sections (node graph, governance simulator, state navigator, skill tree) were left structurally unchanged — they were already built on the shadcn-style primitives below and didn't need replacing.
+Design tokens (`app/globals.css` `:root`): `--background #f8fafc`, `--foreground #1e3a8a`, `--card #fff`, `--primary #1e40af`, `--secondary #3b82f6`, `--accent #d97706`, `--muted #e9eef6`, `--muted-foreground #475569`, `--border #dbeafe`, `--radius .625rem`, plus categorical `--chart-1..5` for pillar/node tone groupings (cyan→chart-1, coral→chart-2, violet→chart-4, gold→chart-5).
+
+New components must reuse these tokens via Tailwind arbitrary values (e.g. `bg-[var(--card)]`, `border-[var(--border)]`) — never hardcode hex colors — and must not reintroduce gradients, blur/glow effects, or `color-mix` glow borders; the design language is flat surfaces with thin 1px borders.
 
 ### Button
 
@@ -10,16 +12,16 @@ File: `components/ui/Button.tsx`
 
 | Property | Pattern |
 | --- | --- |
-| Background | `--primary` for primary; transparent for outline/ghost |
-| Border | `1px solid transparent`; `--border` for outline |
-| Border radius | `10px` |
-| Text | 11–12px, 650 weight; foreground or primary-foreground |
-| Spacing | 44px minimum height; 8px icon gap; 12–18px horizontal padding |
-| Hover state | Slight lift, stronger background/border |
-| Shadow | Soft green lift on primary |
-| Accent usage | `--primary` (#22c55e) for the main action |
+| Background | `--primary` for primary; `--secondary` for secondary; transparent for outline/ghost |
+| Border | `1px solid var(--border)` for outline; transparent otherwise |
+| Border radius | `var(--radius)` (10px) |
+| Text | 12–14px, medium weight |
+| Spacing | 40–48px height by size variant; 8px icon gap |
+| Hover state | Background/border shift only — no lift/transform |
+| Shadow | None |
+| Accent usage | `--primary` (#1e40af) for the main action |
 
-**Pattern notes:** Every interactive button must expose a visible focus ring and a 44px touch target. Use Lucide icons instead of text glyphs for directional or structural actions.
+**Pattern notes:** Every interactive button must expose a visible focus ring and a ≥40px touch target. Use Lucide icons instead of text glyphs for directional or structural actions.
 
 ### Card
 
@@ -27,16 +29,16 @@ File: `components/ui/Card.tsx`
 
 | Property | Pattern |
 | --- | --- |
-| Background | `rgba(21, 21, 45, .72)` or the semantic `--card` token |
+| Background | `--card` (#fff) |
 | Border | `1px solid var(--border)` |
-| Border radius | `12px` |
+| Border radius | `var(--radius)` |
 | Text | `--foreground` primary; `--muted-foreground` supporting |
-| Spacing | Context-specific; default content padding 24px |
-| Hover state | Border brightens and card lifts by 1–2px when interactive |
-| Shadow | `0 16px 50px rgba(0, 0, 0, .18)` for grouped panels |
-| Accent usage | Accent color is applied to icons, badges, or a single edge—not the whole surface |
+| Spacing | Context-specific; default content padding 24–28px |
+| Hover state | Border shifts to `--primary` on interactive cards; optional subtle `shadow-sm` — nothing more |
+| Shadow | None by default |
+| Accent usage | Applied to icons, badges, or a single edge (e.g. `border-t-4`) — not the whole surface |
 
-**Pattern notes:** Cards are quiet containers. Keep one message per card and preserve the midnight surface contrast against the OLED background.
+**Pattern notes:** Cards are flat, quiet containers. Keep one message per card.
 
 ### Badge
 
@@ -44,14 +46,13 @@ File: `components/ui/Badge.tsx`
 
 | Property | Pattern |
 | --- | --- |
-| Background | Low-opacity semantic accent surface |
-| Border | 1px solid accent at 25–30% opacity |
+| Background | Low-opacity semantic surface (muted/blue/emerald depending on variant) |
+| Border | 1px solid, matching variant |
 | Border radius | `999px` |
 | Text | 10px, 700 weight, uppercase, tracked |
 | Spacing | 28px minimum height; 10px horizontal padding |
 | Hover state | None unless the badge is made interactive |
-| Shadow | None |
-| Accent usage | Success uses `--primary`; neutral uses violet/indigo |
+| Accent usage | `success` variant uses emerald (semantic, not brand); `secondary` uses `--secondary` |
 
 ### Input
 
@@ -59,14 +60,18 @@ File: `components/ui/Input.tsx`
 
 | Property | Pattern |
 | --- | --- |
-| Background | `rgba(15, 15, 35, .9)` |
+| Background | White |
 | Border | `1px solid var(--input)` |
-| Border radius | `10px` |
-| Text | 14px foreground; muted placeholder |
-| Spacing | 44px minimum height; 10px vertical, 14px horizontal padding |
+| Border radius | `var(--radius)` |
+| Text | 14px foreground; slate placeholder |
+| Spacing | 44px minimum height; 14px horizontal padding |
 | Hover state | Border remains calm; focus is the primary state |
-| Shadow | 3px semantic ring on focus |
-| Accent usage | `--ring` / `--primary` for focus |
+| Shadow | Focus ring via `outline` on `--ring` |
 
 **Pattern notes:** Inputs must always have an accessible label or an explicit `aria-label`, and must not rely on placeholder text alone.
 
+### SectionHeading
+
+File: `components/sections/SectionHeading.tsx`
+
+Every page section starts with `<SectionHeading eyebrow title copy />` — a two-column (desktop) eyebrow + title/copy block. Reuse this rather than hand-rolling heading markup per section.
