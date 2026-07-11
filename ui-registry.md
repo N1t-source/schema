@@ -2,6 +2,8 @@
 
 Baseline captured after the UI/UX Pro Max refresh on July 11, 2026. New components should use the semantic tokens in `app/globals.css` and the shadcn-style primitives in `components/ui`.
 
+**2026-07-11 lightweight-migration pass:** ran a `ui-ux-pro-max` audit against the existing dark/OLED design system (it already matches the recommended pattern closely: near-identical primary green, dark navy background, Inter/system sans body). Applied targeted, dependency-free fixes rather than a rewrite: bumped all sub-10px micro-label font sizes (7–9px → 10–11px) for legibility, added a 44px min-height touch target to the sidebar nav links, and added a keyboard-focusable skip-to-content link. The rich interactive sections (node graph, governance simulator, state navigator, skill tree) were left structurally unchanged — they were already built on the shadcn-style primitives below and didn't need replacing.
+
 ### Button
 
 File: `components/ui/Button.tsx`

@@ -61,6 +61,7 @@ export function AtlasApp() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#top">Skip to main content</a>
       <aside className="sidebar">
         <a className="brand" href="#top" aria-label="VOYAGE Founder Atlas home">
           <span className="brand-mark">V</span>
