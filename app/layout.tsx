@@ -17,7 +17,7 @@ const firaSans = Fira_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://n1t-source.github.io/schema/"),
+  metadataBase: new URL("https://voyage-founder-atlas.vercel.app"),
   title: {
     default: "VOYAGE Founder Atlas",
     template: "%s · VOYAGE Founder Atlas",
