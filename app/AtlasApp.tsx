@@ -1,6 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, Database, Layers3, ListMusic, Network, PlayCircle, Sparkles, Users } from "lucide-react";
+import { Badge } from "../components/ui/Badge";
+import { Button, buttonVariants } from "../components/ui/Button";
+import { Card } from "../components/ui/Card";
+import { Input } from "../components/ui/Input";
+import { cn } from "../lib/utils";
 import { atlasNodes, navItems, officialSources, states } from "./data";
 
 const scenarioPresets = [
@@ -66,7 +72,7 @@ export function AtlasApp() {
           ))}
         </nav>
         <div className="sidebar-note">
-          <span className="status-dot" />
+          <Badge variant="success"><span className="status-dot" /> Live blueprint</Badge>
           <p><strong>Scaffold v1.0</strong><br />Research snapshot: July 2026</p>
         </div>
       </aside>
@@ -84,13 +90,13 @@ export function AtlasApp() {
             <h1 id="hero-title">Build the world.<br /><em>Keep the compass.</em></h1>
             <p className="hero-lede">One connected operating blueprint for taking VOYAGE from a solo-founder prototype to a rights-aware global streaming company.</p>
             <div className="hero-actions">
-              <a className="primary-button" href="#atlas">Enter the atlas <span>→</span></a>
-              <a className="text-button" href="#governance">Model founder control</a>
+              <a className={cn(buttonVariants({ variant: "primary", size: "lg" }), "primary-button")} href="#atlas">Enter the atlas <ArrowRight size={16} aria-hidden="true" /></a>
+              <a className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "text-button")} href="#governance">Model founder control <ArrowUpRight size={15} aria-hidden="true" /></a>
             </div>
           </div>
           <div className="orbit" aria-hidden="true">
             <div className="orbit-ring ring-one" /><div className="orbit-ring ring-two" />
-            <span className="orbit-core">V</span>
+            <span className="orbit-core"><Compass size={34} strokeWidth={1.5} aria-hidden="true" /></span>
             <span className="orbit-label orbit-product">PRODUCT</span>
             <span className="orbit-label orbit-company">COMPANY</span>
             <span className="orbit-label orbit-founder">FOUNDER</span>
@@ -114,7 +120,7 @@ export function AtlasApp() {
                   onClick={() => setSelectedNode(node)}
                   aria-pressed={selectedNode.id === node.id}
                 >
-                  <span className="node-symbol">{node.tone === "cyan" ? "◇" : node.tone === "coral" ? "◐" : "✦"}</span>
+                  <span className="node-symbol"><NodeIcon tone={node.tone} /></span>
                   <span><small>{node.eyebrow}</small><strong>{node.title}</strong><em>{node.summary}</em></span>
                 </button>
               ))}
@@ -126,9 +132,9 @@ export function AtlasApp() {
               <span>{selectedNode.detail}</span>
               <div className="relation-list">
                 <small>Connected to</small>
-                {relationNodes.map((node) => node && <button key={node.id} onClick={() => setSelectedNode(node)}>↗ {node.title}</button>)}
+                {relationNodes.map((node) => node && <Button key={node.id} variant="ghost" size="sm" onClick={() => setSelectedNode(node)}><ArrowLeft size={13} aria-hidden="true" /> {node.title}</Button>)}
               </div>
-              <a href={selectedNode.href}>Explore this system <span>→</span></a>
+              <a className="inspector-link" href={selectedNode.href}>Explore this system <ArrowUpRight size={14} aria-hidden="true" /></a>
             </article>
           </div>
         </section>
@@ -209,7 +215,7 @@ export function AtlasApp() {
           <div className="state-layout">
             <div className="state-picker">
               <label htmlFor="state-search">Find a jurisdiction</label>
-              <input id="state-search" value={stateQuery} onChange={(e) => setStateQuery(e.target.value)} placeholder="Search all 50 states + D.C." />
+              <Input id="state-search" value={stateQuery} onChange={(e) => setStateQuery(e.target.value)} placeholder="Search all 50 states + D.C." aria-label="Search all 50 states and D.C." />
               <div className="state-grid">
                 {stateMatches.map(([code, name]) => <button key={code} aria-label={name} title={name} className={selectedState === code ? 'active' : ''} onClick={() => setSelectedState(code)}>{code}</button>)}
               </div>
@@ -235,7 +241,7 @@ export function AtlasApp() {
         <section id="governance" className="section-pad panel-section">
           <SectionHeading eyebrow="08 · Founder-control lab" title="Ownership is not the same as control." copy="Change the scenario to see how economics, votes, and board composition can point in different directions." />
           <div className="scenario-tabs" role="group" aria-label="Governance scenarios">
-            {scenarioPresets.map((item) => <button key={item.name} className={scenario.name === item.name ? 'active' : ''} onClick={() => applyScenario(item.name)}>{item.name}</button>)}
+            {scenarioPresets.map((item) => <Button key={item.name} variant={scenario.name === item.name ? "primary" : "outline"} size="sm" className={scenario.name === item.name ? 'active' : ''} onClick={() => applyScenario(item.name)}>{item.name}</Button>)}
           </div>
           <div className="control-lab diagram-card" data-diagram="governance">
             <div className="control-inputs">
@@ -262,7 +268,7 @@ export function AtlasApp() {
         <section id="founder" className="section-pad">
           <SectionHeading eyebrow="09 · Solo-founder skill tree" title="Know the system. Don’t become every department." copy="The founder’s job evolves from proving the product to designing the company and allocating attention, people, and capital." />
           <div className="skill-tabs" role="tablist">
-            {skillStages.map((item, index) => <button role="tab" aria-selected={skillStage === index} className={skillStage === index ? 'active' : ''} onClick={() => setSkillStage(index)} key={item.stage}>{item.stage}</button>)}
+            {skillStages.map((item, index) => <Button role="tab" aria-selected={skillStage === index} variant={skillStage === index ? "primary" : "outline"} size="sm" className={skillStage === index ? 'active' : ''} onClick={() => setSkillStage(index)} key={item.stage}>{item.stage}</Button>)}
           </div>
           <div className="skill-panel">
             <div><p>STAGE {skillStage + 1}</p><h3>{skillStages[skillStage].title}</h3><span>{skillStages[skillStage].hire}</span></div>
@@ -297,7 +303,13 @@ function SectionHeading({ eyebrow, title, copy }: { eyebrow: string; title: stri
 }
 
 function Pillar({ number, title, copy, accent }: { number: string; title: string; copy: string; accent: string }) {
-  return <article className={`pillar ${accent}`}><small>{number}</small><span className="pillar-icon">{accent === 'cyan' ? '◇' : accent === 'violet' ? '✦' : accent === 'coral' ? '◐' : '◎'}</span><h3>{title}</h3><p>{copy}</p></article>;
+  const icons = { cyan: <Sparkles />, violet: <PlayCircle />, coral: <ListMusic />, gold: <Users /> };
+  return <Card className={`pillar ${accent}`}><small>{number}</small><span className="pillar-icon">{icons[accent as keyof typeof icons]}</span><h3>{title}</h3><p>{copy}</p></Card>;
+}
+
+function NodeIcon({ tone }: { tone: string }) {
+  const Icon = tone === "cyan" ? Network : tone === "coral" ? Database : Layers3;
+  return <Icon size={20} strokeWidth={1.7} aria-hidden="true" />;
 }
 
 function ControlInput({ label, value, min = 0, max, suffix, onChange }: { label: string; value: number; min?: number; max: number; suffix: string; onChange: (value: number) => void }) {
